@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BitFusion // NODE_0A_SYNC — Signal Intercept</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+    --bg:#060913;
+    --panel:#0f172a;
+    --card:#111827;
+    --green:#22c55e;
+    --blue:#38bdf8;
+    --orange:#f59e0b;
+    --red:#ef4444;
+    --purple:#a78bfa;
+    --text:#e2e8f0;
+    --muted:#64748b;
+}
+*{ box-sizing:border-box; }
+body{
+    margin:0;
+    padding:20px;
+    background:var(--bg);
+    color:var(--text);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+.container{ max-width:1280px; margin:auto; }
+.hero{
+    border:1px solid #1e293b;
+    background:linear-gradient(180deg,#0f172a,#090d16);
+    border-radius:14px;
+    padding:20px 24px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+}
+.hero h1{
+    margin:0;
+    font-size:1.35rem;
+    letter-spacing:1px;
+    color:var(--blue);
+}
+.hero .sub{ color:var(--muted); font-size:.85rem; margin-top:4px; }
+.status-bar{ display:flex; gap:8px; flex-wrap:wrap; }
+.led{
+    padding:5px 10px;
+    border-radius:6px;
+    font-size:.78rem;
+    background:#090d16;
+    border:1px solid #1e293b;
+    color:var(--muted);
+}
+.led.ok{
+    border-color:var(--green);
+    color:var(--green);
+    background:rgba(34,197,94,.08);
+}
+.grid-2{
+    display:grid;
+    gap:20px;
+    grid-template-columns:repeat(auto-fit,minmax(360px,1fr));
+    margin-bottom:20px;
+}
+.panel{
+    background:var(--panel);
+    border:1px solid #1e293b;
+    border-radius:14px;
+    padding:20px;
+    position:relative;
+}
+.panel.locked-stage{
+    opacity:.55;
+    pointer-events:none;
+    filter:grayscale(.4);
+}
+.stage-tag{
+    font-size:.75rem;
+    color:var(--muted);
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin-bottom:8px;
+    display:flex;
+    justify-content:space-between;
+}
+.log-dump{
+    background:#060913;
+    border:1px solid #1e293b;
+    border-radius:8px;
+    padding:12px;
+    font-size:.84rem;
+    line-height:1.55;
+    color:#cbd5e1;
+    margin:10px 0;
+}
+.dna-strip{
+    display:inline-flex;
+    gap:4px;
+    vertical-align:middle;
+    padding:4px 8px;
+    background:#0f172a;
+    border-radius:6px;
+    border:1px solid #1e293b;
+}
+.dna-cell{
+    width:13px;
+    height:13px;
+    border-radius:3px;
+    display:inline-block;
+}
+.row{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+    flex-wrap:wrap;
+}
+input[type="text"], textarea{
+    background:#060913;
+    border:1px solid #334155;
+    color:var(--text);
+    border-radius:8px;
+    padding:9px 12px;
+    font-family:inherit;
+    font-size:.9rem;
+}
+input[type="text"]{ flex:1; min-width:190px; }
+textarea{ width:100%; min-height:86px; resize:vertical; }
+button{
+    background:#1e293b;
+    color:var(--text);
+    border:1px solid #334155;
+    border-radius:8px;
+    padding:9px 14px;
+    font-family:inherit;
+    font-weight:700;
+    font-size:.85rem;
+    cursor:pointer;
+}
+button:hover{ border-color:var(--blue); color:#fff; }
+button.exec{ background:#0284c7; border-color:#38bdf8; color:#fff; }
+.msg{
+    margin-top:10px;
+    font-size:.84rem;
+    min-height:18px;
+}
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:8px;
+    margin:14px 0;
+}
+.stat{
+    background:#060913;
+    border:1px solid #1e293b;
+    border-radius:8px;
+    padding:10px;
+}
+.stat span{ display:block; font-size:.74rem; color:var(--muted); }
+.stat strong{ font-size:1rem; margin-top:3px; display:block; }
+.visuals{
+    display:grid;
+    gap:12px;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    margin-top:12px;
+}
+.box{
+    background:#060913;
+    border:1px solid #1e293b;
+    border-radius:10px;
+    min-height:200px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:8px;
+    overflow:hidden;
+}
+canvas{ width:100%; height:auto; display:block; }
+.core-out{
+    display:none;
+    margin-top:16px;
+    padding:16px;
+    border-radius:10px;
+    background:rgba(34,197,94,.08);
+    border:1px solid var(--green);
+    text-align:center;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+    <div class="hero">
+        <div>
+            <h1>BITFUSION // INTERCEPT TERMINAL</h1>
+            <div class="sub">SYMPHONIE ALPINE KERNEL • PROTOCOL v3.4-OPAQUE</div>
+        </div>
+        <div class="status-bar">
+            <span id="led1" class="led">[01] HANDSHAKE</span>
+            <span id="led2" class="led">[02] BYPASS</span>
+            <span id="led3" class="led">[03] HARMONIC CORE</span>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <!-- STAGE 1 -->
+        <div class="panel" id="panel1">
+            <div class="stage-tag">
+                <span>STAGE 01 // TRACE RECONSTRUCTION</span>
+                <span id="st1Tag">LOCKED</span>
+            </div>
+            <div class="log-dump">
+                <div>&gt; REF_VECTOR : <span style="color:#38bdf8;">NODE_0A_SYNC</span></div>
+                <div>&gt; DNA_TRACE  : <span id="trace1" class="dna-strip"></span></div>
+                <div>&gt; XOR_SUM    : <span style="color:#f59e0b;">33</span></div>
+                <div>&gt; CHARSET    : <span style="color:#94a3b8;">[A-Z0-9_]</span></div>
+            </div>
+            <div class="row">
+                <input type="text" id="in1" placeholder="SIGNAL_VECTOR..." autocomplete="off">
+                <button class="exec" onclick="verifyStage1()">VERIFY</button>
+            </div>
+            <div id="msg1" class="msg"></div>
+        </div>
+
+        <!-- STAGE 2 -->
+        <div class="panel locked-stage" id="panel2">
+            <div class="stage-tag">
+                <span>STAGE 02 // DRIFT INJECTION</span>
+                <span id="st2Tag">AWAITING STAGE 01</span>
+            </div>
+            <div class="log-dump">
+                <div>&gt; WATCHDOG   : <span id="ref2Display" style="color:#38bdf8;">[ENCRYPTED]</span></div>
+                <div>&gt; PREFIX_LOCK: <span id="pref2Display" style="color:#94a3b8;">12 BYTES FIXED</span></div>
+                <div>&gt; RESONANCE  : <span style="color:#22c55e;">&gt; 0.8500</span></div>
+                <div>&gt; XOR_WINDOW : <span style="color:#f59e0b;">[1 .. 20]</span></div>
+            </div>
+            <div class="row">
+                <input type="text" id="in2" placeholder="FORGED_PAYLOAD..." autocomplete="off">
+                <button class="exec" onclick="verifyStage2()">INJECT</button>
+            </div>
+            <div id="msg2" class="msg"></div>
+        </div>
+    </div>
+
+    <!-- STAGE 3 -->
+    <div class="panel locked-stage" id="panel3">
+        <div class="stage-tag">
+            <span>STAGE 03 // RESONANCE CHAMBER</span>
+            <span id="st3Tag">AWAITING STAGE 02</span>
+        </div>
+        <div class="log-dump">
+            <div>&gt; MODE : DUAL-STREAM HARMONIC LOCK (STREAM_A != STREAM_B)</div>
+            <div>&gt; CONDITION : ALIGN CARRIER WAVE TO STAGE_01 SIGNATURE</div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0;">
+            <div>
+                <textarea id="streamA" placeholder="STREAM_A"></textarea>
+            </div>
+            <div>
+                <textarea id="streamB" placeholder="STREAM_B"></textarea>
+            </div>
+        </div>
+
+        <div class="row">
+            <button class="exec" onclick="pulseChamber()">PULSE ENGINE</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat"><span>RESONANCE</span><strong id="vRes">—</strong></div>
+            <div class="stat"><span>LEVENSHTEIN</span><strong id="vLev">—</strong></div>
+            <div class="stat"><span>IDENTITY_XOR</span><strong id="vId">—</strong></div>
+            <div class="stat"><span>MUTATION</span><strong id="vMut">—</strong></div>
+            <div class="stat"><span>XOR_SUM</span><strong id="vEnt">—</strong></div>
+        </div>
+
+        <div style="background:#060913;border:1px solid #1e293b;border-radius:8px;padding:10px;">
+            <span id="liveDna" class="dna-strip" style="border:none;padding:0;background:transparent;"></span>
+        </div>
+
+        <div class="visuals">
+            <div class="box"><canvas id="radarCvs" width="220" height="220"></canvas></div>
+            <div class="box"><canvas id="waveCvs" width="400" height="180"></canvas></div>
+            <div class="box" id="sphereBox"></div>
+        </div>
+
+        <div id="coreOut" class="core-out">
+            <div style="color:var(--green);font-weight:700;margin-bottom:6px;">[CORE UNLOCKED — HARMONIC LOCK CONFIRMED]</div>
+            <div id="flagSlot" style="font-size:1.15rem;color:#fff;font-weight:700;letter-spacing:1px;"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+/*************************************************
+ * BITFUSION CORE ENGINE
+ *************************************************/
+function levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, i) => i);
+    let curr = new Array(n + 1);
+    for (let i = 1; i <= m; i++) {
+        curr[0] = i;
+        for (let j = 1; j <= n; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+        }
+        [prev, curr] = [curr, prev];
+    }
+    return prev[n];
+}
+
+function similarTextScore(a, b) {
+    const max = Math.max(a.length, b.length);
+    if (max === 0) return 1;
+    let same = 0;
+    const min = Math.min(a.length, b.length);
+    for (let i = 0; i < min; i++) if (a[i] === b[i]) same++;
+    return same / max;
+}
+
+function quantumIdentityScore(a, b) {
+    const max = Math.max(a.length, b.length);
+    if (max === 0) return 1;
+    let stable = 0;
+    for (let i = 0; i < max; i++) {
+        if (((a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0)) === 0) stable++;
+    }
+    return stable / max;
+}
+
+function mutationRate(a, b) {
+    const max = Math.max(a.length, b.length);
+    if (max === 0) return 0;
+    let changes = 0;
+    for (let i = 0; i < max; i++) {
+        if (((a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0)) !== 0) changes++;
+    }
+    return changes / max;
+}
+
+function xorEntropy(a, b) {
+    const max = Math.max(a.length, b.length);
+    let entropy = 0;
+    for (let i = 0; i < max; i++) {
+        entropy += ((a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0));
+    }
+    return entropy;
+}
+
+function prefixScore(a, b) {
+    const min = Math.min(a.length, b.length);
+    if (min === 0) return 0;
+    let same = 0;
+    for (let i = 0; i < min; i++) {
+        if (a[i] === b[i]) same++;
+        else break;
+    }
+    return same / min;
+}
+
+function lcsScore(a, b) {
+    const max = Math.max(a.length, b.length);
+    if (max === 0) return 1;
+    const m = a.length, n = b.length;
+    if (!m || !n) return 0;
+    let best = 0;
+    let dp = new Array(n + 1).fill(0);
+    for (let i = 1; i <= m; i++) {
+        let next = new Array(n + 1).fill(0);
+        for (let j = 1; j <= n; j++) {
+            if (a[i - 1] === b[j - 1]) {
+                next[j] = dp[j - 1] + 1;
+                if (next[j] > best) best = next[j];
+            }
+        }
+        dp = next;
+    }
+    return best / max;
+}
+
+function getMultiDimensionalScores(s1, s2) {
+    const max = Math.max(s1.length, s2.length);
+    if (max === 0) {
+        return { levenshtein: 1, similarity: 1, identity: 1, mutation: 0, rawEntropy: 0, entropy: 0, prefix: 1, lcs: 1 };
+    }
+    const lev = Math.max(0, 1 - (levenshtein(s1.toLowerCase(), s2.toLowerCase()) / max));
+    const identity = quantumIdentityScore(s1, s2);
+    const mutation = mutationRate(s1, s2);
+    const rawEntropy = xorEntropy(s1, s2);
+    const prefix = prefixScore(s1, s2);
+    const similarity = similarTextScore(s1, s2);
+    const lcs = lcsScore(s1, s2);
+    return {
+        levenshtein: lev,
+        similarity,
+        identity,
+        mutation,
+        rawEntropy,
+        entropy: Math.min(1, rawEntropy / 500),
+        prefix,
+        lcs
+    };
+}
+
+function calculateResonance(d) {
+    return (
+        d.levenshtein * 0.25 +
+        d.similarity  * 0.20 +
+        d.identity    * 0.20 +
+        d.prefix      * 0.15 +
+        d.lcs         * 0.10 +
+        (1 - d.mutation) * 0.10
+    );
+}
+
+function renderDnaCells(a, b) {
+    const max = Math.max(a.length, b.length);
+    let out = "";
+    for (let i = 0; i < max; i++) {
+        const x = (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+        const c = x === 0 ? "#22c55e" : (x < 10 ? "#f59e0b" : "#ef4444");
+        out += `<span class="dna-cell" style="background:${c}"></span>`;
+    }
+    return out;
+}
+
+/*************************************************
+ * OPAQUE VERIFICATION (100% SERVEUR — api.php)
+ * Aucun secret côté client : digest, token,
+ * cible de résonance et flag vivent dans la
+ * session PHP.
+ *************************************************/
+const API_URL = "api.php";
+
+const session = {
+    s1: false,
+    s2: false,
+    s3: false
+};
+
+// Trace visuelle générée depuis la signature attendue sans exposer la chaîne cible
+(function initTrace() {
+    const mask = [0, 0, 0, 0, 0, 6, 27, 0, 0, 0, 0, 0];
+    document.getElementById("trace1").innerHTML = mask
+        .map(x => `<span class="dna-cell" style="background:${x === 0 ? "#22c55e" : (x < 10 ? "#f59e0b" : "#ef4444")}"></span>`)
+        .join("");
+})();
+
+async function apiCall(payload) {
+    const r = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify(payload)
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return r.json();
+}
+
+async function verifyStage1() {
+    const val = document.getElementById("in1").value.trim();
+    const msg = document.getElementById("msg1");
+    msg.style.color = "var(--muted)";
+    msg.textContent = "> TRANSMITTING TO NODE...";
+
+    let out;
+    try {
+        out = await apiCall({ stage: "1", input: val });
+    } catch (e) {
+        msg.style.color = "var(--red)";
+        msg.textContent = "> NODE LINK DOWN (api.php injoignable).";
+        return;
+    }
+
+    if (out.ok) {
+        session.s1 = true;
+
+        document.getElementById("st1Tag").textContent = "VERIFIED";
+        document.getElementById("st1Tag").style.color = "var(--green)";
+        document.getElementById("led1").classList.add("ok");
+        msg.style.color = "var(--green)";
+        msg.textContent = out.message || "> SIGNAL ACCEPTED.";
+
+        // Vecteur watchdog dérivé côté serveur, reçu en clair uniquement ici
+        const p2 = document.getElementById("panel2");
+        p2.classList.remove("locked-stage");
+        document.getElementById("st2Tag").textContent = "ACTIVE";
+        document.getElementById("ref2Display").textContent = out.ref2;
+        document.getElementById("pref2Display").textContent = out.prefix2;
+    } else {
+        msg.style.color = "var(--red)";
+        msg.textContent = out.message || "> SIGNATURE REJECTED.";
+    }
+}
+
+async function verifyStage2() {
+    if (!session.s1) return;
+    const val = document.getElementById("in2").value.trim();
+    const msg = document.getElementById("msg2");
+    msg.style.color = "var(--muted)";
+    msg.textContent = "> INJECTING...";
+
+    let out;
+    try {
+        out = await apiCall({ stage: "2", input: val });
+    } catch (e) {
+        msg.style.color = "var(--red)";
+        msg.textContent = "> NODE LINK DOWN (api.php injoignable).";
+        return;
+    }
+
+    if (out.ok) {
+        session.s2 = true;
+        document.getElementById("st2Tag").textContent = "BYPASSED";
+        document.getElementById("st2Tag").style.color = "var(--green)";
+        document.getElementById("led2").classList.add("ok");
+        msg.style.color = "var(--green)";
+        msg.textContent = `> WATCHDOG BYPASSED [RES=${Number(out.res).toFixed(4)} | XOR=${out.xor}]. CHAMBER ONLINE.`;
+
+        const p3 = document.getElementById("panel3");
+        p3.classList.remove("locked-stage");
+        document.getElementById("st3Tag").textContent = "CHAMBER READY";
+    } else {
+        msg.style.color = "var(--red)";
+        msg.textContent = out.message || "> DRIFT OUT OF BOUNDS.";
+    }
+}
+
+/*************************************************
+ * VISUALS & CHAMBER PULSE
+ *************************************************/
+let waveFrame = 0;
+let waveScore = 0.25;
+let waveEnt = 0.1;
+let sphereMesh = null;
+let spinRate = 0.008;
+
+function drawRadar(d) {
+    const cvs = document.getElementById("radarCvs");
+    const ctx = cvs.getContext("2d");
+    const cx = 110, cy = 110, r = 72;
+    const labels = ["LEV", "SIM", "XOR_ID", "STAB", "CALM", "LCS"];
+    const vals = [d.levenshtein, d.similarity, d.identity, 1 - d.mutation, 1 - d.entropy, d.lcs];
+
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.strokeStyle = "#1e293b";
+    ctx.fillStyle = "#64748b";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+
+    for (let i = 0; i < labels.length; i++) {
+        const a = (-Math.PI / 2) + ((Math.PI * 2) / labels.length) * i;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        ctx.stroke();
+        ctx.fillText(labels[i], cx + Math.cos(a) * (r + 18), cy + Math.sin(a) * (r + 14));
+    }
+
+    ctx.fillStyle = session.s3 ? "rgba(167,139,250,.35)" : "rgba(56,189,248,.28)";
+    ctx.strokeStyle = session.s3 ? "#a78bfa" : "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < vals.length; i++) {
+        const a = (-Math.PI / 2) + ((Math.PI * 2) / vals.length) * i;
+        const x = cx + Math.cos(a) * (r * vals[i]);
+        const y = cy + Math.sin(a) * (r * vals[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+}
+
+function startWave() {
+    const cvs = document.getElementById("waveCvs");
+    const ctx = cvs.getContext("2d");
+    function loop() {
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        ctx.beginPath();
+        for (let x = 0; x < cvs.width; x++) {
+            const amp = (14 + waveEnt * 34) * Math.max(0.15, waveScore);
+            const freq = session.s3 ? 0.068 : 0.038;
+            const y = 90 + Math.sin(x * freq + waveFrame * 0.085) * amp;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = session.s3 ? "#a78bfa" : "#38bdf8";
+        ctx.stroke();
+        waveFrame++;
+        requestAnimationFrame(loop);
+    }
+    loop();
+}
+
+function initSphere() {
+    if (typeof THREE === "undefined") return; // mode dégradé si le CDN Three.js est bloqué
+    const box = document.getElementById("sphereBox");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(190, 190);
+    box.appendChild(renderer.domElement);
+
+    const geom = new THREE.IcosahedronGeometry(0.95, 2);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true });
+    sphereMesh = new THREE.Mesh(geom, mat);
+    scene.add(sphereMesh);
+    camera.position.z = 2.1;
+
+    function loop() {
+        requestAnimationFrame(loop);
+        sphereMesh.rotation.y += spinRate;
+        sphereMesh.rotation.x += spinRate * 0.4;
+        renderer.render(scene, camera);
+    }
+    loop();
+}
+
+async function pulseChamber() {
+    if (!session.s2) return;
+    const a = document.getElementById("streamA").value;
+    const b = document.getElementById("streamB").value;
+    const dims = getMultiDimensionalScores(a, b);
+    const res = calculateResonance(dims);
+
+    document.getElementById("vRes").textContent = `${(res * 100).toFixed(2)}%`;
+    document.getElementById("vLev").textContent = `${(dims.levenshtein * 100).toFixed(1)}%`;
+    document.getElementById("vId").textContent  = `${(dims.identity * 100).toFixed(1)}%`;
+    document.getElementById("vMut").textContent = `${(dims.mutation * 100).toFixed(1)}%`;
+    document.getElementById("vEnt").textContent = `${dims.rawEntropy}`;
+    document.getElementById("liveDna").innerHTML = renderDnaCells(a, b);
+
+    waveScore = res;
+    waveEnt = dims.entropy;
+
+    // Le verdict ET le flag viennent du serveur : le client ne possède
+    // ni la cible de résonance, ni le secret de déchiffrement.
+    let out = null;
+    try {
+        out = await apiCall({ stage: "3", streamA: a, streamB: b });
+    } catch (e) {
+        document.getElementById("st3Tag").textContent = "NODE LINK DOWN";
+        document.getElementById("st3Tag").style.color = "var(--red)";
+    }
+
+    if (out && out.ok) {
+        session.s3 = true;
+        document.getElementById("st3Tag").textContent = "LOCKED IN";
+        document.getElementById("st3Tag").style.color = "var(--green)";
+        document.getElementById("led3").classList.add("ok");
+        document.getElementById("flagSlot").textContent = out.flag;
+        document.getElementById("coreOut").style.display = "block";
+        if (sphereMesh) {
+            sphereMesh.material.color.setHex(0xa78bfa);
+            spinRate = 0.048;
+        }
+    } else if (sphereMesh) {
+        sphereMesh.material.color.setHex(res > 0.75 ? 0x22c55e : 0x38bdf8);
+        spinRate = 0.01 + dims.entropy * 0.035;
+    }
+
+    drawRadar(dims);
+}
+
+initSphere();
+startWave();
+drawRadar(getMultiDimensionalScores("", ""));
+</script>
+</body>
+</html>
