@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+
+<meta charset="UTF-8">
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+<title>
+BitFusion Identity Engine V3
+</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+
+:root{
+
+    --bg:#0a0f1e;
+    --panel:#1e293b;
+    --card:#111827;
+
+    --green:#22c55e;
+    --blue:#60a5fa;
+    --orange:#f59e0b;
+    --red:#ef4444;
+
+    --text:#e0e7ff;
+    --muted:#94a3b8;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+
+    margin:0;
+    padding:20px;
+
+    background:var(--bg);
+    color:var(--text);
+
+    font-family:
+        system-ui,
+        sans-serif;
+}
+
+.container{
+
+    max-width:1400px;
+    margin:auto;
+}
+
+.hero{
+
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.hero h1{
+
+    margin:0;
+
+    font-size:clamp(
+        2rem,
+        5vw,
+        3.5rem
+    );
+}
+
+.hero p{
+
+    color:var(--muted);
+
+    margin-top:10px;
+}
+
+.panel{
+
+    background:var(--panel);
+
+    border-radius:20px;
+
+    padding:30px;
+
+    box-shadow:
+        0 15px 40px
+        rgba(0,0,0,.5);
+}
+
+.tests-grid{
+
+    display:grid;
+
+    gap:20px;
+}
+
+.result-card{
+
+    background:var(--card);
+
+    border-radius:18px;
+
+    border:
+        solid 1px #334155;
+
+    padding:25px;
+}
+
+.pair{
+
+    font-size:1.1rem;
+
+    margin-bottom:15px;
+}
+
+.score{
+
+    font-size:2rem;
+    font-weight:bold;
+
+    margin-bottom:15px;
+}
+
+.score.good{
+    color:var(--green);
+}
+
+.score.medium{
+    color:var(--blue);
+}
+
+.score.bad{
+    color:var(--orange);
+}
+
+.stats-grid{
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(
+                150px,
+                1fr
+            )
+        );
+
+    gap:10px;
+
+    margin-bottom:20px;
+}
+
+.stat{
+
+    background:#0f172a;
+
+    border-radius:12px;
+
+    padding:12px;
+}
+
+.stat-name{
+
+    color:var(--muted);
+
+    font-size:.85rem;
+}
+
+.stat-value{
+
+    font-size:1.1rem;
+    font-weight:bold;
+}
+
+.visuals{
+
+    display:grid;
+
+    gap:15px;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(
+                260px,
+                1fr
+            )
+        );
+}
+
+.canvas-box{
+
+    background:#0f172a;
+
+    border-radius:12px;
+
+    overflow:hidden;
+
+    padding:10px;
+
+    min-height:220px;
+}
+
+canvas{
+
+    width:100%;
+    height:auto;
+
+    display:block;
+}
+
+.dna-container{
+
+    margin-top:20px;
+
+    background:#0f172a;
+
+    border-radius:12px;
+
+    padding:15px;
+}
+
+.dna-title{
+
+    font-weight:bold;
+
+    margin-bottom:10px;
+}
+
+.dna-line{
+
+    margin-top:5px;
+}
+
+.dna-cell{
+
+    width:14px;
+    height:14px;
+
+    display:inline-block;
+
+    margin-right:3px;
+
+    border-radius:3px;
+}
+
+.legend{
+
+    margin-top:12px;
+
+    font-size:.85rem;
+
+    color:var(--muted);
+}
+
+.legend span{
+
+    margin-right:15px;
+}
+
+footer{
+
+    margin-top:40px;
+
+    text-align:center;
+
+    color:#64748b;
+}
+
+@media(max-width:768px){
+
+    .panel{
+        padding:15px;
+    }
+
+    .visuals{
+        grid-template-columns:1fr;
+    }
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <div class="hero">
+
+        <h1>
+            Symphonie Alpine V3
+        </h1>
+
+        <p>
+            BitFusion Identity Engine
+            • Résonance Informationnelle
+            • XOR Identity
+            • Entropy
+        </p>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>
+            Tests Multi-Dimensionnels
+        </h2>
+<!-- COMPARATEUR INTERACTIF -->
+
+<div class="result-card" style="margin-bottom:25px;">
+
+    <h2>
+        Comparateur BitFusion Identity
+    </h2>
+
+    <div
+        style="
+        display:grid;
+        gap:15px;
+        grid-template-columns:
+        repeat(auto-fit,minmax(300px,1fr));
+        ">
+
+        <textarea
+            id="textA"
+            placeholder="Texte A..."
+            style="
+            min-height:140px;
+            padding:12px;
+            border-radius:12px;
+            border:none;
+            background:#0f172a;
+            color:white;
+            resize:vertical;"></textarea>
+
+        <textarea
+            id="textB"
+            placeholder="Texte B..."
+            style="
+            min-height:140px;
+            padding:12px;
+            border-radius:12px;
+            border:none;
+            background:#0f172a;
+            color:white;
+            resize:vertical;"></textarea>
+</div>
+<hr style="margin:20px 0;border-color:#334155;">
+
+<h3>Comparer deux fichiers</h3>
+
+<div
+style="
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:15px;">
+
+    <input
+        type="file"
+        id="fileA">
+
+    <input
+        type="file"
+        id="fileB">
+
+</div>
+
+<div
+style="
+margin-top:10px;
+color:#94a3b8;">
+
+PHP • TXT • HTML • JS • CSS • JSON • LOG
+
+
+    </div>
+
+    <button
+        id="compareBtn"
+        style="
+        margin-top:15px;
+        padding:12px 20px;
+        border:none;
+        border-radius:10px;
+        background:#22c55e;
+        color:white;
+        font-weight:bold;
+        cursor:pointer;">
+
+        Comparer les textes
+    </button>
+
+</div>
+
+<div
+    id="liveResult">
+</div>
+        <div id="results"
+             class="tests-grid">
+        </div>
+
+    </div>
+
+    <footer>
+
+        BitFusion Identity Engine V3
+        • Yann Edition 😄
+
+    </footer>
+
+</div>
+
+<script>
+
+/*************************************************
+ *
+ * Jeux de tests
+ *
+ *************************************************/
+
+const tests = [
+
+    ["bonjour","bonjoure"],
+
+    ["aboucher","abouchai"],
+
+    ["chat","chien"],
+
+    ["Marseille","Paris"],
+
+    ["Marseillais","Marseille"],
+
+    ["hello world",
+     "hello word"],
+
+    ["echo('hello world')",
+     "print('hello word')"],
+
+    ["HPI","BPI"],
+
+    ["Yann",
+     "Ya2n"],
+
+    ["BitFusion",
+     "BitFusion"]
+
+];
+
+/*************************************************
+ *
+ * PARTIE 2/3
+ * (Moteur BitFusion :
+ * Levenshtein
+ * Similarity
+ * Identity XOR
+ * Mutation
+ * Entropy
+ * Résonance)
+ *
+ *************************************************/
+/*************************************************
+ *
+ * LEVENSHTEIN
+ *
+ *************************************************/
+
+function levenshtein(a,b)
+{
+    const m = a.length;
+    const n = b.length;
+
+    if(!m) return n;
+    if(!n) return m;
+
+    let prev =
+        Array.from(
+            {length:n+1},
+            (_,i)=>i
+        );
+
+    let curr =
+        new Array(n+1);
+
+    for(let i=1;i<=m;i++)
+    {
+        curr[0]=i;
+
+        for(let j=1;j<=n;j++)
+        {
+            const cost =
+                a[i-1]===b[j-1]
+                    ? 0
+                    : 1;
+
+            curr[j]=Math.min(
+                curr[j-1]+1,
+                prev[j]+1,
+                prev[j-1]+cost
+            );
+        }
+
+        [prev,curr]=[curr,prev];
+    }
+
+    return prev[n];
+}
+
+/*************************************************
+ *
+ * SIMILAR TEXT
+ *
+ *************************************************/
+
+function similarTextScore(a,b)
+{
+    const max =
+        Math.max(
+            a.length,
+            b.length
+        );
+
+    if(max===0)
+        return 1;
+
+    let same = 0;
+
+    const min =
+        Math.min(
+            a.length,
+            b.length
+        );
+
+    for(let i=0;i<min;i++)
+    {
+        if(a[i]===b[i])
+            same++;
+    }
+
+    return same/max;
+}
+
+/*************************************************
+ *
+ * IDENTITY XOR
+ *
+ *************************************************/
+
+function quantumIdentityScore(a,b)
+{
+    const max =
+        Math.max(
+            a.length,
+            b.length
+        );
+
+    if(max===0)
+        return 1;
+
+    let stable = 0;
+
+    for(let i=0;i<max;i++)
+    {
+        const ca =
+            a.charCodeAt(i)||0;
+
+        const cb =
+            b.charCodeAt(i)||0;
+
+        if((ca ^ cb)===0)
+        {
+            stable++;
+        }
+    }
+
+    return stable/max;
+}
+
+/*************************************************
+ *
+ * MUTATION RATE
+ *
+ *************************************************/
+
+function mutationRate(a,b)
+{
+    const max =
+        Math.max(
+            a.length,
+            b.length
+        );
+
+    if(max===0)
+        return 0;
+
+    let changes = 0;
+
+    for(let i=0;i<max;i++)
+    {
+        const ca =
+            a.charCodeAt(i)||0;
+
+        const cb =
+            b.charCodeAt(i)||0;
+
+        if((ca^cb)!==0)
+        {
+            changes++;
+        }
+    }
+
+    return changes/max;
+}
+
+/*************************************************
+ *
+ * XOR ENTROPY
+ *
+ *************************************************/
+
+function xorEntropy(a,b)
+{
+    const max =
+        Math.max(
+            a.length,
+            b.length
+        );
+
+    let entropy = 0;
+
+    for(let i=0;i<max;i++)
+    {
+        entropy +=
+        (
+            (a.charCodeAt(i)||0)
+            ^
+            (b.charCodeAt(i)||0)
+        );
+    }
+
+    return entropy;
+}
+
+/*************************************************
+ *
+ * PREFIX SCORE
+ *
+ *************************************************/
+
+function prefixScore(a,b)
+{
+    const min =
+        Math.min(
+            a.length,
+            b.length
+        );
+
+    if(min===0)
+        return 0;
+
+    let same = 0;
+
+    for(let i=0;i<min;i++)
+    {
+        if(a[i]===b[i])
+            same++;
+        else
+            break;
+    }
+
+    return same/min;
+}
+
+/*************************************************
+ *
+ * LONGEST COMMON SUBSTRING
+ *
+ *************************************************/
+
+function lcsScore(a,b)
+{
+    let best = 0;
+
+    const min =
+        Math.min(
+            a.length,
+            b.length
+        );
+
+    const max =
+        Math.max(
+            a.length,
+            b.length
+        );
+
+    for(let i=0;i<min;i++)
+    {
+        for(let j=i;j<min;j++)
+        {
+            const sub =
+                a.substring(i,j+1);
+
+            if(
+                b.includes(sub)
+                &&
+                sub.length>best
+            )
+            {
+                best=sub.length;
+            }
+        }
+    }
+
+    return best/max;
+}
+
+/*************************************************
+ *
+ * ADN VISUEL
+ *
+ *************************************************/
+
+function buildDNA(a,b)
+{
+    const max =
+        Math.max(
+            a.length,
+            b.length
+        );
+
+    let html='';
+
+    for(let i=0;i<max;i++)
+    {
+        const ca =
+            a.charCodeAt(i)||0;
+
+        const cb =
+            b.charCodeAt(i)||0;
+
+        const xor = ca ^ cb;
+
+        let color;
+
+        if(xor===0)
+        {
+            color='#22c55e';
+        }
+        else if(xor<10)
+        {
+            color='#f59e0b';
+        }
+        else
+        {
+            color='#ef4444';
+        }
+
+        html+=`
+        <span
+            class="dna-cell"
+            style="background:${color}">
+        </span>`;
+    }
+
+    return html;
+}
+
+/*************************************************
+ *
+ * BITFUSION ENGINE
+ *
+ *************************************************/
+
+function getMultiDimensionalScores(
+    str1,
+    str2
+)
+{
+    const max =
+        Math.max(
+            str1.length,
+            str2.length
+        );
+
+    const lev =
+        Math.max(
+            0,
+            1 -
+            (
+                levenshtein(
+                    str1.toLowerCase(),
+                    str2.toLowerCase()
+                ) / max
+            )
+        );
+
+    const identity =
+        quantumIdentityScore(
+            str1,
+            str2
+        );
+
+    const mutation =
+        mutationRate(
+            str1,
+            str2
+        );
+
+    const entropy =
+        xorEntropy(
+            str1,
+            str2
+        );
+
+    const prefix =
+        prefixScore(
+            str1,
+            str2
+        );
+
+    const similarity =
+        similarTextScore(
+            str1,
+            str2
+        );
+
+    const lcs =
+        lcsScore(
+            str1,
+            str2
+        );
+
+    return {
+
+        levenshtein:lev,
+
+        similarity:similarity,
+
+        identity:identity,
+
+        mutation:mutation,
+
+        entropy:
+            Math.min(
+                1,
+                entropy/500
+            ),
+
+        prefix:prefix,
+
+        lcs:lcs
+    };
+}
+
+/*************************************************
+ *
+ * SCORE GLOBAL
+ *
+ *************************************************/
+
+function calculateResonance(d)
+{
+    return (
+
+        d.levenshtein * 0.25 +
+
+        d.similarity  * 0.20 +
+
+        d.identity    * 0.20 +
+
+        d.prefix      * 0.15 +
+
+        d.lcs         * 0.10 +
+
+        (1-d.mutation) * 0.10
+
+    );
+}
+
+/*************************************************
+ *
+ * PARTIE 3/3
+ *
+ * Radar
+ * Onde
+ * Sphere ThreeJS
+ * UI Rendering
+ *
+ *************************************************/
+/*************************************************
+ *
+ * RADAR CHART
+ *
+ *************************************************/
+
+function drawRadarChart(
+    dimensions,
+    canvasId
+)
+{
+    const canvas =
+        document.getElementById(
+            canvasId
+        );
+
+    const ctx =
+        canvas.getContext("2d");
+
+    const cx = 110;
+    const cy = 110;
+    const radius = 80;
+
+    const labels =
+        Object.keys(
+            dimensions
+        );
+
+    const values =
+        Object.values(
+            dimensions
+        );
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    ctx.strokeStyle =
+        "#334155";
+
+    ctx.fillStyle =
+        "#94a3b8";
+
+    ctx.font =
+        "10px sans-serif";
+
+    for(
+        let i=0;
+        i<labels.length;
+        i++
+    )
+    {
+        const angle =
+            (-Math.PI/2)
+            +
+            (
+                (
+                    Math.PI*2
+                ) /
+                labels.length
+            ) * i;
+
+        const x =
+            cx +
+            Math.cos(angle)
+            *
+            radius;
+
+        const y =
+            cy +
+            Math.sin(angle)
+            *
+            radius;
+
+        ctx.beginPath();
+        ctx.moveTo(cx,cy);
+        ctx.lineTo(x,y);
+        ctx.stroke();
+
+        ctx.fillText(
+            labels[i],
+            cx +
+            Math.cos(angle)
+            *
+            (radius+18),
+            cy +
+            Math.sin(angle)
+            *
+            (radius+18)
+        );
+    }
+
+    ctx.fillStyle =
+        "rgba(34,197,94,.4)";
+
+    ctx.strokeStyle =
+        "#22c55e";
+
+    ctx.beginPath();
+
+    for(
+        let i=0;
+        i<values.length;
+        i++
+    )
+    {
+        const angle =
+            (-Math.PI/2)
+            +
+            (
+                Math.PI*2
+                / values.length
+            ) * i;
+
+        const x =
+            cx +
+            Math.cos(angle)
+            *
+            (
+                radius *
+                values[i]
+            );
+
+        const y =
+            cy +
+            Math.sin(angle)
+            *
+            (
+                radius *
+                values[i]
+            );
+
+        if(i===0)
+        {
+            ctx.moveTo(
+                x,
+                y
+            );
+        }
+        else
+        {
+            ctx.lineTo(
+                x,
+                y
+            );
+        }
+    }
+
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+}
+
+/*************************************************
+ *
+ * XOR WAVE
+ *
+ *************************************************/
+
+function drawWave(
+    score,
+    entropy,
+    canvasId
+)
+{
+    const canvas =
+        document.getElementById(
+            canvasId
+        );
+
+    const ctx =
+        canvas.getContext("2d");
+
+    let frame = 0;
+
+    function animate()
+    {
+        ctx.clearRect(
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        ctx.beginPath();
+
+        for(
+            let x=0;
+            x<canvas.width;
+            x++
+        )
+        {
+            const amp =
+                (
+                    20 +
+                    entropy*30
+                ) *
+                score;
+
+            const y =
+                90 +
+                Math.sin(
+                    x*0.04 +
+                    frame*0.08
+                ) *
+                amp;
+
+            if(x===0)
+            {
+                ctx.moveTo(
+                    x,
+                    y
+                );
+            }
+            else
+            {
+                ctx.lineTo(
+                    x,
+                    y
+                );
+            }
+        }
+
+        ctx.lineWidth = 3;
+
+        ctx.strokeStyle =
+            score > .8
+                ? "#22c55e"
+                : "#60a5fa";
+
+        ctx.stroke();
+
+        frame++;
+
+        requestAnimationFrame(
+            animate
+        );
+    }
+
+    animate();
+}
+
+/*************************************************
+ *
+ * THREEJS SPHERE
+ *
+ *************************************************/
+
+function initSphere(
+    containerId,
+    score,
+    entropy
+)
+{
+    const container =
+        document.getElementById(
+            containerId
+        );
+
+    const scene =
+        new THREE.Scene();
+
+    const camera =
+        new THREE.PerspectiveCamera(
+            75,
+            1,
+            0.1,
+            1000
+        );
+
+    const renderer =
+        new THREE.WebGLRenderer({
+            alpha:true,
+            antialias:true
+        });
+
+    renderer.setSize(
+        220,
+        220
+    );
+
+    container.appendChild(
+        renderer.domElement
+    );
+
+    const geometry =
+        new THREE.SphereGeometry(
+            .8,
+            32,
+            32
+        );
+
+    let color =
+        0x22c55e;
+
+    if(score < .70)
+        color = 0x60a5fa;
+
+    if(score < .50)
+        color = 0xef4444;
+
+    const material =
+        new THREE.MeshBasicMaterial({
+            color,
+            wireframe:true
+        });
+
+    const sphere =
+        new THREE.Mesh(
+            geometry,
+            material
+        );
+
+    scene.add(
+        sphere
+    );
+
+    camera.position.z = 2;
+
+    function animate()
+    {
+        requestAnimationFrame(
+            animate
+        );
+
+        sphere.rotation.y +=
+            0.01
+            +
+            (
+                entropy *
+                0.05
+            );
+
+        sphere.rotation.x +=
+            0.005;
+
+        renderer.render(
+            scene,
+            camera
+        );
+    }
+
+    animate();
+}
+/*************************************************
+ *
+ * COMPARAISON LIVE
+ *
+ *************************************************/
+
+document
+.getElementById(
+    "compareBtn"
+)
+.addEventListener(
+    "click",
+    ()=>{
+        compareCustomTexts();
+    }
+);
+
+function compareCustomTexts()
+{
+
+    const a =
+        document
+        .getElementById(
+            "textA"
+        )
+        .value;
+
+    const b =
+        document
+        .getElementById(
+            "textB"
+        )
+        .value;
+
+    const dims =
+        getMultiDimensionalScores(
+            a,
+            b
+        );
+
+    const overall =
+        calculateResonance(
+            dims
+        );
+
+    const sizeA =
+        a.length;
+
+    const sizeB =
+        b.length;
+
+    const linesA =
+        a.split("\n").length;
+
+    const linesB =
+        b.split("\n").length;
+
+
+
+    const html = `
+
+    <div class="result-card">
+
+        <div class="pair">
+
+            Comparaison personnalisée
+
+        </div>
+
+        <div
+            class="score
+            ${
+                overall>.8
+                ?'good'
+                :
+                overall>.5
+                ?'medium'
+                :'bad'
+            }">
+
+            ${(overall*100).toFixed(1)}%
+
+        </div>
+
+        <div class="stats-grid">
+
+            <div class="stat">
+                <div class="stat-name">
+                    Levenshtein
+                </div>
+                <div class="stat-value">
+                    ${(dims.levenshtein*100).toFixed(1)}%
+                </div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-name">
+                    Identity XOR
+                </div>
+                <div class="stat-value">
+                    ${(dims.identity*100).toFixed(1)}%
+                </div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-name">
+                    Mutation
+                </div>
+                <div class="stat-value">
+                    ${(dims.mutation*100).toFixed(1)}%
+                </div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-name">
+                    Entropy
+                </div>
+                <div class="stat-value">
+                    ${(dims.entropy*500).toFixed(0)}
+                </div>
+            </div>
+	    <div class="stat">
+    <div class="stat-name">
+        Taille A
+    </div>
+    <div class="stat-value">
+        ${sizeA}
+    </div>
+</div>
+
+<div class="stat">
+    <div class="stat-name">
+        Taille B
+    </div>
+    <div class="stat-value">
+        ${sizeB}
+    </div>
+</div>
+
+<div class="stat">
+    <div class="stat-name">
+        Lignes A
+    </div>
+    <div class="stat-value">
+        ${linesA}
+    </div>
+</div>
+
+<div class="stat">
+    <div class="stat-name">
+        Lignes B
+    </div>
+    <div class="stat-value">
+        ${linesB}
+    </div>
+</div>
+
+        </div>
+
+        <div class="dna-container">
+
+            <div class="dna-title">
+                ADN Informationnel
+            </div>
+
+            <div class="dna-line">
+
+                ${buildDNA(a,b)}
+
+            </div>
+
+        </div>
+
+        <div class="visuals">
+
+            <div class="canvas-box">
+                <canvas
+                    id="liveRadar"
+                    width="220"
+                    height="220">
+                </canvas>
+            </div>
+
+            <div class="canvas-box">
+                <canvas
+                    id="liveWave"
+                    width="400"
+                    height="180">
+                </canvas>
+            </div>
+
+            <div
+                class="canvas-box"
+                id="liveSphere">
+            </div>
+
+        </div>
+
+    </div>
+
+    `;
+
+    document
+    .getElementById(
+        "liveResult"
+    )
+    .innerHTML = html;
+
+    drawRadarChart(
+    {
+        levenshtein:
+            dims.levenshtein,
+
+        similarity:
+            dims.similarity,
+
+        identity:
+            dims.identity,
+
+        mutation:
+            1-dims.mutation,
+
+        entropy:
+            1-dims.entropy,
+
+        lcs:
+            dims.lcs
+    },
+    "liveRadar"
+    );
+
+    drawWave(
+        overall,
+        dims.entropy,
+        "liveWave"
+    );
+
+    initSphere(
+        "liveSphere",
+        overall,
+        dims.entropy
+    );
+}
+/*************************************************
+ *
+ * UI GENERATION
+ *
+ *************************************************/
+
+const resultsContainer =
+    document.getElementById(
+        "results"
+    );
+
+tests.forEach(
+(
+    pair,
+    index
+)=>
+{
+    const dims =
+        getMultiDimensionalScores(
+            pair[0],
+            pair[1]
+        );
+
+    const overall =
+        calculateResonance(
+            dims
+        );
+
+    const scoreClass =
+        overall > .8
+            ? "good"
+            : (
+                overall > .5
+                ? "medium"
+                : "bad"
+              );
+
+    const card =
+        document.createElement(
+            "div"
+        );
+
+    card.className =
+        "result-card";
+
+    card.innerHTML = `
+
+    <div class="pair">
+
+        <strong>${pair[0]}</strong>
+
+        ↔
+
+        <strong>${pair[1]}</strong>
+
+    </div>
+
+    <div class="score ${scoreClass}">
+
+        ${(overall*100).toFixed(1)}%
+
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat">
+            <div class="stat-name">
+                Levenshtein
+            </div>
+            <div class="stat-value">
+                ${(dims.levenshtein*100).toFixed(0)}%
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-name">
+                Identity XOR
+            </div>
+            <div class="stat-value">
+                ${(dims.identity*100).toFixed(0)}%
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-name">
+                Mutation
+            </div>
+            <div class="stat-value">
+                ${(dims.mutation*100).toFixed(0)}%
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-name">
+                Entropy
+            </div>
+            <div class="stat-value">
+                ${(dims.entropy*500).toFixed(0)}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="visuals">
+
+        <div class="canvas-box">
+            <canvas
+                width="220"
+                height="220"
+                id="radar_${index}">
+            </canvas>
+        </div>
+
+        <div class="canvas-box">
+            <canvas
+                width="400"
+                height="180"
+                id="wave_${index}">
+            </canvas>
+        </div>
+
+        <div
+            class="canvas-box"
+            id="sphere_${index}">
+        </div>
+
+    </div>
+
+    <div class="dna-container">
+
+        <div class="dna-title">
+            ADN Informationnel
+        </div>
+
+        <div class="dna-line">
+
+            ${buildDNA(
+                pair[0],
+                pair[1]
+            )}
+
+        </div>
+
+        <div class="legend">
+
+            <span>
+            🟩 identité
+            </span>
+
+            <span>
+            🟧 mutation faible
+            </span>
+
+            <span>
+            🟥 mutation forte
+            </span>
+
+        </div>
+
+    </div>
+
+    `;
+
+    resultsContainer.appendChild(
+        card
+    );
+
+    drawRadarChart(
+        {
+            levenshtein:dims.levenshtein,
+            similarity:dims.similarity,
+            identity:dims.identity,
+            mutation:1-dims.mutation,
+            entropy:1-dims.entropy,
+            lcs:dims.lcs
+        },
+        `radar_${index}`
+    );
+
+    drawWave(
+        overall,
+        dims.entropy,
+        `wave_${index}`
+    );
+
+    initSphere(
+        `sphere_${index}`,
+        overall,
+        dims.entropy
+    );
+});
+
+console.log(
+    "BitFusion Identity Engine V3 Loaded"
+);
+let fileTextA = "";
+let fileTextB = "";
+document
+.getElementById("fileA")
+.addEventListener(
+"change",
+async function(e)
+{
+    const file =
+        e.target.files[0];
+
+    if(!file)
+        return;
+
+    fileTextA =
+        await file.text();
+
+    autoCompareFiles();
+});
+document
+.getElementById("fileB")
+.addEventListener(
+"change",
+async function(e)
+{
+    const file =
+        e.target.files[0];
+
+    if(!file)
+        return;
+
+    fileTextB =
+        await file.text();
+
+    autoCompareFiles();
+});
+function autoCompareFiles()
+{
+    if(
+        !fileTextA.length ||
+        !fileTextB.length
+    )
+    {
+        return;
+    }
+
+    document
+    .getElementById("textA")
+    .value =
+        fileTextA;
+
+    document
+    .getElementById("textB")
+    .value =
+        fileTextB;
+
+    compareCustomTexts();
+}
+
+</script>
+
+</body>
+</html>
