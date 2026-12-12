@@ -1,83 +1,157 @@
-# Voici la version PHP complète et fonctionnelle de l’hybride (Levenshtein + Quaternion) 
-https://www.chezyann.net/hybride_levenshtein_quaternion-v2.php
+# BitFusion Identity Engine V3
 
-# bitfusion_quaternion
-compare two str and add a score to check is same or % with bitfusion_quaternion.php
-Same with SemanticEngine.php and SemanticEngine_test.php but return array
-Idea helped with Google Gemini and Grock, Vibe coded
-Credit not @me
-You can use it for all project, you can test it: https://www.chezyann.net/bitfusion_quaternion_DoubleTextarea.php
-https://share.gemini.google/DlnepVfb6w9v
-https://x.com/i/grok/share/c6c518124dd34cd2bb8963526fb5bcb3
-# BitFusion Quaternion
+BitFusion Identity Engine V3 est un projet expérimental de comparaison de textes et de fichiers.
 
-Un moteur léger et expérimental de **similarité entre chaînes de caractères** basé sur une représentation géométrique avec des **quaternions**.
-
-Au lieu d'utiliser des embeddings ou des modèles lourds, chaque caractère est projeté dans un espace quaternionique. La similarité est ensuite calculée via la distance angulaire entre ces représentations.
+L'objectif est de visualiser non seulement la similarité entre deux informations, mais également la manière dont elles ont évolué.
 
 ---
 
-## 🎮 Démo en ligne
+## Démo en ligne
 
-Tu peux tester directement ici :
-
-→ **[BitFusion Quaternion - Double Textarea](https://www.chezyann.net/bitfusion_quaternion_DoubleTextarea.php)**
-
-La démo permet de comparer deux textes et d'afficher les meilleurs alignements caractère par caractère avec leur score.
+https://www.p3rch3.net/bitfusion_identity.html
 
 ---
 
-## 🔍 Comment ça marche ?
+## Fonctionnalités
 
-L’idée est d’encoder chaque caractère (point de code Unicode) sous forme de **quaternion** (un vecteur 4D sur une sphère unitaire) :
+### Similarité classique
 
-- On utilise une projection trigonométrique (`sin` / `cos`) pour transformer le codepoint en quaternion.
-- La similarité entre deux caractères repose sur :
-  - La **distance angulaire** entre leurs quaternions (produit scalaire)
-  - Leur **catégorie sémantique** (lettre majuscule, minuscule, chiffre, ponctuation, espace…)
-- L’algorithme gère aussi les petits décalages entre les chaînes grâce à une fenêtre de lookahead.
+- Distance de Levenshtein
+- Préfixe commun
+- LCS (Longest Common Substring)
 
-Le résultat est un score global entre **0 et 1** (ou en pourcentage).
+### Identity XOR
 
-C’est une approche **structurelle et géométrique**, pas une similarité sémantique profonde comme avec des transformers.
+Mesure la proportion d'information conservée entre deux textes.
 
----
+Exemple :
 
-## 📁 Fichiers principaux
+```text
+bonjour
+bonjoure
 
-| Fichier                              | Description                                      |
-|--------------------------------------|--------------------------------------------------|
-| `bitfusion_quaternion.php`           | Noyau principal (comparaison de 2 chaînes)       |
-| `bitfusion_quaternion_DoubleTextarea.php` | Démo interactive avec deux zones de texte     |
-| `SemanticEngine.php`                 | Version qui retourne un tableau de résultats     |
-
-Une version **CUDA C++** (God Mode) existe également pour traiter de gros volumes rapidement.
+Identity ≈ élevée
+```
 
 ---
 
-## 🚀 Utilisation simple
+### Mutation Rate
 
-```php
-require 'bitfusion_quaternion.php';
+Mesure le taux de transformation entre deux informations.
 
-$result = compareStringsWithQuaternion("Bonjour le monde", "Bonjoure le mond");
-echo $result['score']; // Score de similarité
-    $uz = cos($theta);
-    $s = sin($half);
+```text
+chat
+chien
 
-    return $cache[$codepoint] = new Quaternion(cos($half), $s*$ux, $s*$uy, $s*$uz);
-}
+Mutation importante
+```
 
+---
 
- LimitationsProjet expérimental et personnel
-Pas optimisé pour la production à grande échelle
-La similarité est surtout structurelle (forme des mots), pas sémantique profonde
-Les performances dépendent de la longueur des textes
+### XOR Entropy
 
- CréditsIdée et développement : Yann Boily
-Approche quaternionique inspirée et prototypée avec l’aide de Gemini et Grok.Tu peux utiliser le code librement dans tes projets. Idées d’amélioration (si tu veux contribuer)
-Ajouter plus d’exemples concrets
-Benchmark vs Levenshtein / Jaro-Winkler / embeddings légers
-Version Python ou Rust plus accessible
-Améliorer la gestion des langues non-latines
+Évalue l'intensité des différences observées entre deux textes.
 
+Plus l'entropie est élevée, plus les transformations sont importantes.
+
+---
+
+### ADN Informationnel
+
+Visualisation simple des caractères conservés ou modifiés.
+
+```text
+Yann
+Ya2n
+
+🟩🟩🟥🟩
+```
+
+---
+
+### Radar Multi-Dimensionnel
+
+Visualisation simultanée de plusieurs métriques :
+
+- Similarity
+- Levenshtein
+- Identity
+- Mutation
+- Entropy
+- LCS
+
+---
+
+### Onde Dynamique
+
+Visualisation animée de la résonance globale calculée entre deux informations.
+
+---
+
+### Sphère 3D
+
+Représentation graphique pilotée par les métriques calculées.
+
+---
+
+## Cas d'utilisation
+
+- Comparaison de README
+- Comparaison de versions de code
+- Analyse de documents
+- Étude de transformations textuelles
+- Visualisation pédagogique des différences
+
+---
+
+## Exemples
+
+```text
+hello world
+hello word
+```
+
+```text
+README_old.md
+README_new.md
+```
+
+```text
+Version A
+Version B
+```
+
+---
+
+## Philosophie
+
+BitFusion ne cherche pas uniquement à répondre :
+
+```text
+"Les deux textes sont-ils identiques ?"
+```
+
+mais plutôt :
+
+```text
+"Quelle quantité d'information a survécu ?"
+
+"Quelle quantité a muté ?"
+
+"Comment visualiser cette transformation ?"
+```
+
+---
+
+## Technologies
+
+- HTML5
+- CSS3
+- JavaScript
+- Three.js
+
+---
+
+## Licence
+
+MIT License
